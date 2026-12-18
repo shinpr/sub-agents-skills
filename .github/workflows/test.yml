@@ -12,11 +12,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        # Boundaries of the supported range (requires-python = ">=3.9"); the
-        # floor catches accidental newer-syntax usage, the ceiling catches
-        # deprecations. Intermediate minors rarely surface unique issues.
-        python-version: ['3.9', '3.12']
+        include:
+          # setup-python has no Python 3.9 build for Ubuntu 26.04.
+          - os: ubuntu-24.04
+            python-version: '3.9'
+          - os: ubuntu-latest
+            python-version: '3.12'
+          - os: windows-latest
+            python-version: '3.9'
+          - os: windows-latest
+            python-version: '3.12'
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
