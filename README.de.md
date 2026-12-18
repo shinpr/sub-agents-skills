@@ -178,7 +178,7 @@ Setze `run-agent` in jeder Agentendefinition. Der Wert bestimmt das Backend; ein
 | `mcode` | MiniMax Code | `mcode` |
 | `pi` | Pi | `pi` |
 
-Installiere nur die CLIs, die du tatsächlich verwenden möchtest. Für Google-Modelle wird Antigravity CLI 1.1.12 oder neuer empfohlen; vorhandene Gemini-CLI-Konfigurationen werden weiterhin unterstützt.
+Installiere nur die CLIs, die du tatsächlich verwenden möchtest. Für Google-Modelle wird Antigravity CLI empfohlen. Verwende für `safe-edit` unter macOS und Linux mindestens Version 1.3.5 und unter Windows mindestens Version 1.4.4. Vorhandene Gemini-CLI-Konfigurationen werden weiterhin unterstützt.
 
 <a id="writing-agents"></a>
 ## Agenten schreiben

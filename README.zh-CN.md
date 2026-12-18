@@ -178,7 +178,7 @@ Sub-Agents Skills 将代理的职责与执行后端分离。Markdown 文件定�
 | `mcode` | MiniMax Code | `mcode` |
 | `pi` | Pi | `pi` |
 
-只需安装实际要使用的 CLI。使用 Google 模型时，建议选择 Antigravity CLI 1.1.12 或更高版本；已有的 Gemini CLI 配置仍然受支持。
+只需安装实际要使用的 CLI。使用 Google 模型时，建议选择 Antigravity CLI。使用 `safe-edit` 时，macOS 和 Linux 需要 1.3.5 或更高版本，Windows 需要 1.4.4 或更高版本。已有的 Gemini CLI 配置仍然受支持。
 
 <a id="writing-agents"></a>
 ## 编写代理定义
