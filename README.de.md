@@ -225,8 +225,10 @@ Beschreibe seinen Zweck in einem Satz.
 **Berechtigungsstufen:**
 
 - `read-only`: Untersuchungs- und Reviewmodus, der direkte Bearbeitungen verhindert, sofern das Backend dies unterstützt; das Shell-Verhalten hängt vom Backend ab und dieser Modus ist keine Sicherheitsgrenze (codex `-s read-only` / claude `--permission-mode plan` / cursor `--mode plan --sandbox enabled` / grok `--sandbox read-only` / antigravity `--mode plan --sandbox` / gemini `--approval-mode plan` / OpenCode-Berechtigungsregeln / Plan-Modus von Command Code / MCode `--permission smart`, das direkte Bearbeitungen trotzdem zulässt / Pi `--tools read,grep,find,ls` ohne MCP-Tools)
-- `safe-edit`: nicht interaktiver Standardmodus zum Bearbeiten (codex `-s workspace-write` + `approval_policy=never` / claude `--permission-mode acceptEdits` / cursor `--trust --sandbox enabled` / grok `--sandbox workspace` / antigravity `--mode accept-edits --sandbox` / gemini `--approval-mode auto_edit` / Runner-Regeln für OpenCode und Command Code / MCode `--permission smart`, das den Lauf nicht abbricht, wenn es einen Tool-Aufruf ablehnt / Standard-Tools von Pi)
+- `safe-edit`: nicht interaktiver Standardmodus zum Bearbeiten (codex `-s workspace-write` + `approval_policy=on-request` + `approvals_reviewer=auto_review` / claude `--permission-mode auto` / cursor `--trust --sandbox enabled` / grok `--sandbox workspace` / antigravity `--mode auto` / gemini `--approval-mode auto_edit` / Runner-Regeln für OpenCode und Command Code / MCode `--permission smart`, das den Lauf nicht abbricht, wenn es einen Tool-Aufruf ablehnt / Standard-Tools von Pi)
 - `yolo`: umgeht alle Bestätigungen und Sandbox-Beschränkungen; verwende diesen Modus nur für vertrauenswürdige Aufgaben und Umgebungen.
+
+`safe-edit` (Codex, Claude, Antigravity) — Die automatische Prüfung kann Aktionen außerhalb des Arbeitsbereichs erlauben und zusätzliches Modellkontingent verbrauchen. Die Verfügbarkeit hängt von CLI, Konto und Modell ab.
 
 Subagenten haben keine Standardeingabe. Der Runner startet die Backends deshalb in einem nicht interaktiven Modus. Die Berechtigungsoptionen der verschiedenen CLIs sind nicht gleichwertig; die tatsächliche Isolation hängt vom jeweiligen Tool ab. Bei Cursor führt die Sandbox beispielsweise unterstützte Shell-Befehle isoliert aus, während `--mode plan` den Nur-Lese-Modus vorgibt.
 

@@ -657,6 +657,35 @@ class TestMainEndToEnd:
                         main()
                 return buf.getvalue(), exc_info.value.code
 
+    def test_main_reports_antigravity_denial_despite_zero_exit(self, tmp_path: Path) -> None:
+        (tmp_path / "check.md").write_text("---\nrun-agent: antigravity\n---\nCheck files.")
+        process = MagicMock()
+        process.stdout.readline.side_effect = [
+            '{"event":"result","result":{"status":"SUCCESS","response":" ",'
+            '"denied_actions":[{"action":"command"}]}}\n',
+            "",
+        ]
+        process.communicate.return_value = ("", "")
+        process.returncode = 0
+        output, code = self._run(
+            [
+                "run_subagent.py",
+                "--agents-dir",
+                str(tmp_path),
+                "--cwd",
+                str(tmp_path),
+                "--agent",
+                "check",
+                "--prompt",
+                "Check",
+            ],
+            MagicMock(return_value=process),
+        )
+        result = json.loads(output)
+        assert code == 1
+        assert result["status"] == "error"
+        assert "command" in result["error"]
+
     def test_main_success_returns_zero_and_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             agents_dir = Path(tmpdir) / ".agents"

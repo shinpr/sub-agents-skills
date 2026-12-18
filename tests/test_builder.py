@@ -192,6 +192,7 @@ class TestBuildInvocationArgs:
     def test_claude_uses_append_system_prompt_flag(self) -> None:
         process = build_invocation_args(_inv("claude"))
         assert process.command == "claude"
+        assert process.args[:2] == ["--permission-mode", "auto"]
         assert "--append-system-prompt" in process.args
         sp_idx = process.args.index("--append-system-prompt")
         system_prompt_value = process.args[sp_idx + 1]
@@ -221,6 +222,8 @@ class TestBuildInvocationArgs:
     def test_antigravity_concatenates_agent_definition(self) -> None:
         process = build_invocation_args(_inv("antigravity"))
         assert process.command == "agy"
+        assert process.args[:2] == ["--mode", "auto"]
+        assert "--sandbox" not in process.args
         p_idx = process.args.index("-p")
         prompt_arg = process.args[p_idx + 1]
         assert "[System Context]" in prompt_arg
@@ -296,6 +299,7 @@ class TestBuildInvocationArgs:
             process = build_invocation_args(_inv("glm"))
         assert process.command == "claude"
         # Full replace, NOT append — GLM runs on the agent def alone.
+        assert process.args[:2] == ["--permission-mode", "acceptEdits"]
         assert "--system-prompt" in process.args
         assert "--append-system-prompt" not in process.args
         sp_idx = process.args.index("--system-prompt")
@@ -357,6 +361,7 @@ class TestBuildInvocationArgs:
         with patch.dict("os.environ", {"KIMI_API_KEY": "kimi-secret"}, clear=True):
             process = build_invocation_args(_inv("kimi"))
         assert process.command == "claude"
+        assert process.args[:2] == ["--permission-mode", "acceptEdits"]
         assert "--system-prompt" in process.args
         assert "--append-system-prompt" not in process.args
         sp_idx = process.args.index("--system-prompt")
@@ -544,4 +549,5 @@ class TestPermissionFlags:
         assert "-s" in process.args
         s_idx = process.args.index("-s")
         assert process.args[s_idx + 1] == "workspace-write"
-        assert "approval_policy=never" in process.args
+        assert "approval_policy=on-request" in process.args
+        assert "approvals_reviewer=auto_review" in process.args

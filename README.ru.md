@@ -225,8 +225,10 @@ permission: safe-edit
 **Уровни доступа:**
 
 - `read-only`: режим исследования и ревью, запрещающий прямое редактирование там, где это поддерживает бэкенд; поведение shell зависит от бэкенда, и этот режим не является границей безопасности (codex `-s read-only` / claude `--permission-mode plan` / cursor `--mode plan --sandbox enabled` / grok `--sandbox read-only` / antigravity `--mode plan --sandbox` / gemini `--approval-mode plan` / правила разрешений OpenCode / режим plan в Command Code / MCode `--permission smart`, который всё равно разрешает прямое редактирование / Pi `--tools read,grep,find,ls` без MCP-инструментов)
-- `safe-edit`: стандартный неинтерактивный режим редактирования (codex `-s workspace-write` + `approval_policy=never` / claude `--permission-mode acceptEdits` / cursor `--trust --sandbox enabled` / grok `--sandbox workspace` / antigravity `--mode accept-edits --sandbox` / gemini `--approval-mode auto_edit` / правила разрешений раннера для OpenCode и Command Code / MCode `--permission smart`, который не останавливает запуск, если отклоняет вызов инструмента / стандартные инструменты Pi)
+- `safe-edit`: стандартный неинтерактивный режим редактирования (codex `-s workspace-write` + `approval_policy=on-request` + `approvals_reviewer=auto_review` / claude `--permission-mode auto` / cursor `--trust --sandbox enabled` / grok `--sandbox workspace` / antigravity `--mode auto` / gemini `--approval-mode auto_edit` / правила разрешений раннера для OpenCode и Command Code / MCode `--permission smart`, который не останавливает запуск, если отклоняет вызов инструмента / стандартные инструменты Pi)
 - `yolo`: отключает все подтверждения и песочницу; используйте только для задач и окружений, которым доверяете.
+
+`safe-edit` (Codex, Claude, Antigravity) — Автоматическая проверка может разрешать действия за пределами рабочей области и расходовать дополнительную квоту. Доступность зависит от CLI, учётной записи и модели.
 
 У субагентов нет стандартного ввода, поэтому раннер запускает бэкенды в неинтерактивном режиме. Режимы доступа в разных CLI не полностью эквивалентны, а гарантии изоляции зависят от конкретного инструмента. Например, песочница Cursor выполняет поддерживаемые команды оболочки в изолированной среде, а `--mode plan` задаёт режим только для чтения.
 
