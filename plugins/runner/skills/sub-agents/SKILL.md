@@ -109,7 +109,6 @@ the current client's backend.
 
 | exit_code | Meaning | Resolution |
 |-----------|---------|------------|
-| 0 | Success | - |
 | 124 | Timeout | Increase `--timeout` or simplify task |
 | 127 | CLI not found | Install required CLI (claude, codex, etc.) |
 | 1 | General error | Check `error` field in response |
@@ -155,12 +154,9 @@ override; execution fails with a corrective error when neither is specified.
 | `run-agent` | `codex`, `claude`, `cursor-agent`, `glm`, `kimi`, `grok`, `antigravity`, `gemini`, `opencode`, `command-code`, `mcode`, `pi` | Which CLI executes this agent |
 | `model` | Backend-specific model name (optional) | Model passed to the selected CLI; omit to use its configured default |
 | `effort` | Backend/model-specific reasoning level or OpenCode variant (optional) | Advanced: forwarded as an opaque value. Confirm support for the selected model before setting; omit to use its default. Unsupported on `cursor-agent` and `gemini` |
-| `permission` | `read-only`, `safe-edit` (default), `yolo` | `read-only` for investigation, `safe-edit` for edits with backend-specific approvals, or `yolo` to bypass approvals and sandboxing |
-
-With `safe-edit`, Codex requests automatic review for escalations. Claude and Antigravity request Auto mode. Automatic review may approve actions beyond workspace edits and consume additional quota.
+| `permission` | `read-only`, `safe-edit` (default), `yolo` | `read-only` for investigation, `safe-edit` for workspace edits, or `yolo` to bypass approvals and sandboxing |
 
 Backend-specific `permission` behavior:
 
-- `antigravity`: If the CLI denies an action and returns no answer, the runner reports an error even when the CLI exits successfully.
 - `mcode`: `read-only` and `safe-edit` both use `--permission smart`, which allows direct edits. A tool call that `smart` denies leaves the run going, so the run can still return `success`. `yolo` uses `--permission full`.
 - `pi`: `read-only` enables only `read`, `grep`, `find`, and `ls`, so the agent has no shell or MCP tools. `safe-edit` and `yolo` both enable Pi's default tools, including `bash`, `edit`, and `write`.
