@@ -18,7 +18,7 @@ The skill itself follows the [Agent Skills](https://agentskills.io) standard; th
 
 ## Quick Start
 
-**Requirements:** Python 3.9+ and at least one [supported backend](#supported-backends) installed.
+**Requirements:** Python 3.11+ and at least one [supported backend](#supported-backends) installed.
 
 ### 1. Install the Skill
 

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+from itertools import pairwise
 from unittest.mock import patch
 
 import pytest
@@ -127,7 +128,7 @@ class TestBuildInvocationArgs:
         env = _credential_env(cli)
         with patch.dict(os.environ, env, clear=bool(env)):
             process = build_invocation_args(_inv(cli, effort=effort))
-        assert expected_pair in zip(process.args, process.args[1:])
+        assert expected_pair in pairwise(process.args)
 
     @pytest.mark.parametrize("cli", SUPPORTED_CLIS)
     def test_effort_is_omitted_when_unspecified(self, cli: str) -> None:

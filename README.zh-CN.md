@@ -18,7 +18,7 @@
 
 ## 快速开始
 
-**环境要求：** Python 3.9 或更高版本，并且至少安装一个[支持的后端](#supported-backends)。
+**环境要求：** Python 3.11 或更高版本，并且至少安装一个[支持的后端](#supported-backends)。
 
 ### 1. 安装 Skill
 

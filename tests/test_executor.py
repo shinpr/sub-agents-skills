@@ -10,6 +10,7 @@ import threading
 import time
 from collections.abc import Callable
 from io import StringIO
+from itertools import pairwise
 from pathlib import Path
 from typing import NoReturn, Protocol
 from unittest.mock import MagicMock, patch
@@ -699,7 +700,7 @@ class TestMainEndToEnd:
             def popen_factory(args: list[str], /, **kwargs: object) -> MagicMock:
                 model_idx = args.index("--model")
                 assert args[model_idx + 1] == "gpt-5.4-mini"
-                assert ("-c", 'model_reasoning_effort="high"') in zip(args, args[1:])
+                assert ("-c", 'model_reasoning_effort="high"') in pairwise(args)
                 m = MagicMock()
                 m.stdout.readline.side_effect = [
                     '{"type": "thread.started"}\n',
