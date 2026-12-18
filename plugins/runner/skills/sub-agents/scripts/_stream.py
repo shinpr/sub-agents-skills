@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import Callable
+from collections.abc import Callable
 
 from _constants import SUPPORTED_CLIS_HELP
 
@@ -115,6 +115,21 @@ class StreamProcessor:
             return False
 
         status = payload.get("status")
+        denied = payload.get("denied_actions")
+        # Headless agy can report SUCCESS with no answer after a permission denial.
+        if status == "SUCCESS" and not response.strip() and isinstance(denied, list) and denied:
+            actions = [
+                item["action"]
+                for item in denied
+                if isinstance(item, dict) and isinstance(item.get("action"), str)
+            ]
+            self.result_json = {
+                "type": "result",
+                "result": "",
+                "status": "error",
+                "error": "Antigravity denied: " + (", ".join(actions) or "unknown action"),
+            }
+            return True
         if status == "SUCCESS":
             normalized_status = "success"
         elif status in ("CANCELED", "INTERRUPTED", "WAITING", "RUNNING"):

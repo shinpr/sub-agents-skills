@@ -78,6 +78,13 @@ class TestStreamProcessor:
         assert result["result"] == "done"
         assert result["status"] == "success"
 
+    @pytest.mark.parametrize(("response", "denied"), [("done", [{"action": "command"}]), ("", [])])
+    def test_antigravity_success(self, response: str, denied: list[dict[str, str]]) -> None:
+        processor = StreamProcessor("antigravity")
+        result = {"status": "SUCCESS", "response": response, "denied_actions": denied}
+        assert processor.process_line(json.dumps({"event": "result", "result": result}))
+        assert processor.get_result() == {"type": "result", "status": "success", "result": response}
+
     def test_antigravity_error(self) -> None:
         processor = StreamProcessor("antigravity")
         assert processor.process_line(

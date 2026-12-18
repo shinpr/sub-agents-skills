@@ -7,26 +7,22 @@ import subprocess
 import tempfile
 import threading
 import time
-from typing import TypedDict
+from typing import NotRequired, TypedDict
 
 from _builder import AgentInvocation, ProcessInvocation, build_invocation_args
 from _constants import DEFAULT_TIMEOUT_MS
 from _stream import StreamData, StreamProcessor
 
 
-class _AgentResponseFields(TypedDict):
+class AgentResponse(TypedDict):
+    """The JSON contract returned to the caller."""
+
     # The error path passes the backend's payload through, so result is not str.
     result: object
     exit_code: int
     status: str
     cli: str
-
-
-# Two classes because NotRequired needs 3.11 and the scripts support 3.9.
-class AgentResponse(_AgentResponseFields, total=False):
-    """The JSON contract returned to the caller; ``error`` is present on failure."""
-
-    error: str
+    error: NotRequired[str]
 
 
 def _result_value(result: StreamData | None) -> object:

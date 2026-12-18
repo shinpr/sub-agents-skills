@@ -10,6 +10,7 @@ import threading
 import time
 from collections.abc import Callable
 from io import StringIO
+from itertools import pairwise
 from pathlib import Path
 from typing import NoReturn, Protocol
 from unittest.mock import MagicMock, patch
@@ -657,6 +658,35 @@ class TestMainEndToEnd:
                         main()
                 return buf.getvalue(), exc_info.value.code
 
+    def test_main_reports_antigravity_denial_despite_zero_exit(self, tmp_path: Path) -> None:
+        (tmp_path / "check.md").write_text("---\nrun-agent: antigravity\n---\nCheck files.")
+        process = MagicMock()
+        process.stdout.readline.side_effect = [
+            '{"event":"result","result":{"status":"SUCCESS","response":" ",'
+            '"denied_actions":[{"action":"command"}]}}\n',
+            "",
+        ]
+        process.communicate.return_value = ("", "")
+        process.returncode = 0
+        output, code = self._run(
+            [
+                "run_subagent.py",
+                "--agents-dir",
+                str(tmp_path),
+                "--cwd",
+                str(tmp_path),
+                "--agent",
+                "check",
+                "--prompt",
+                "Check",
+            ],
+            MagicMock(return_value=process),
+        )
+        result = json.loads(output)
+        assert code == 1
+        assert result["status"] == "error"
+        assert "command" in result["error"]
+
     def test_main_success_returns_zero_and_json(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
             agents_dir = Path(tmpdir) / ".agents"
@@ -670,7 +700,7 @@ class TestMainEndToEnd:
             def popen_factory(args: list[str], /, **kwargs: object) -> MagicMock:
                 model_idx = args.index("--model")
                 assert args[model_idx + 1] == "gpt-5.4-mini"
-                assert ("-c", 'model_reasoning_effort="high"') in zip(args, args[1:])
+                assert ("-c", 'model_reasoning_effort="high"') in pairwise(args)
                 m = MagicMock()
                 m.stdout.readline.side_effect = [
                     '{"type": "thread.started"}\n',

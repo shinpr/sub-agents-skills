@@ -109,7 +109,6 @@ the current client's backend.
 
 | exit_code | Meaning | Resolution |
 |-----------|---------|------------|
-| 0 | Success | - |
 | 124 | Timeout | Increase `--timeout` or simplify task |
 | 127 | CLI not found | Install required CLI (claude, codex, etc.) |
 | 1 | General error | Check `error` field in response |

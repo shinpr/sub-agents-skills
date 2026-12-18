@@ -97,14 +97,26 @@ def build_command(cli: str, prompt: str) -> tuple[str, list[str]]:
 
 _CODEX_PERMISSIONS = {
     "read-only": ("-s", "read-only"),
-    "safe-edit": ("-s", "workspace-write", "-c", "approval_policy=never"),
+    "safe-edit": (
+        "-s",
+        "workspace-write",
+        "-c",
+        "approval_policy=on-request",
+        "-c",
+        "approvals_reviewer=auto_review",
+    ),
     "yolo": ("--dangerously-bypass-approvals-and-sandbox",),
 }
 
-_CLAUDE_PERMISSIONS = {
+_CLAUDE_PROVIDER_PERMISSIONS = {
     "read-only": ("--permission-mode", "plan"),
     "safe-edit": ("--permission-mode", "acceptEdits"),
     "yolo": ("--dangerously-skip-permissions",),
+}
+
+_CLAUDE_PERMISSIONS = {
+    **_CLAUDE_PROVIDER_PERMISSIONS,
+    "safe-edit": ("--permission-mode", "auto"),
 }
 
 _GEMINI_PERMISSIONS = {
@@ -115,7 +127,7 @@ _GEMINI_PERMISSIONS = {
 
 _ANTIGRAVITY_PERMISSIONS = {
     "read-only": ("--mode", "plan", "--sandbox"),
-    "safe-edit": ("--mode", "accept-edits", "--sandbox"),
+    "safe-edit": ("--mode", "auto"),
     "yolo": ("--dangerously-skip-permissions",),
 }
 
@@ -408,8 +420,8 @@ _BACKEND_SPECS = {
     "codex": BackendSpec(_build_concatenated_args, _CODEX_PERMISSIONS, "model_reasoning_effort"),
     "claude": BackendSpec(_build_claude_args, _CLAUDE_PERMISSIONS, "--effort"),
     "cursor-agent": BackendSpec(_build_cursor_args, _CURSOR_PERMISSIONS, None),
-    "glm": BackendSpec(_build_glm_args, _CLAUDE_PERMISSIONS, "--effort"),
-    "kimi": BackendSpec(_build_kimi_args, _CLAUDE_PERMISSIONS, "--effort"),
+    "glm": BackendSpec(_build_glm_args, _CLAUDE_PROVIDER_PERMISSIONS, "--effort"),
+    "kimi": BackendSpec(_build_kimi_args, _CLAUDE_PROVIDER_PERMISSIONS, "--effort"),
     "grok": BackendSpec(_build_grok_args, _GROK_PERMISSIONS, "--reasoning-effort"),
     "antigravity": BackendSpec(_build_concatenated_args, _ANTIGRAVITY_PERMISSIONS, "--effort"),
     "gemini": BackendSpec(_build_gemini_args, _GEMINI_PERMISSIONS, None),

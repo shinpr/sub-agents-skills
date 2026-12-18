@@ -18,7 +18,7 @@ The skill itself follows the [Agent Skills](https://agentskills.io) standard; th
 
 ## Quick Start
 
-**Requirements:** Python 3.9+ and at least one [supported backend](#supported-backends) installed.
+**Requirements:** Python 3.11+ and at least one [supported backend](#supported-backends) installed.
 
 ### 1. Install the Skill
 
@@ -177,7 +177,7 @@ Set `run-agent` in each agent definition. The value selects a backend; some back
 | `mcode` | MiniMax Code | `mcode` |
 | `pi` | Pi | `pi` |
 
-Install only the CLIs you plan to use. For Google models, prefer Antigravity CLI 1.1.12 or later; existing Gemini CLI configurations remain supported.
+Install only the CLIs you plan to use. For Google models, prefer Antigravity CLI. For `safe-edit`, use version 1.3.5 or later on macOS and Linux, or 1.4.4 or later on Windows. Existing Gemini CLI configurations remain supported.
 
 ## Writing Agents
 
@@ -226,8 +226,10 @@ field.
 **Permission levels:**
 
 - `read-only`: investigation/review mode that prevents direct edits where supported; shell behavior depends on the backend and this mode is not a security boundary (codex `-s read-only` / claude `--permission-mode plan` / cursor `--mode plan --sandbox enabled` / grok `--sandbox read-only` / antigravity `--mode plan --sandbox` / gemini `--approval-mode plan` / OpenCode permission rules / Command Code `--permission-mode plan` / MCode `--permission smart`, which still allows direct edits / Pi `--tools read,grep,find,ls` with MCP tools excluded)
-- `safe-edit`: default non-interactive edit mode (codex `-s workspace-write` + `approval_policy=never` / claude `--permission-mode acceptEdits` / cursor `--trust --sandbox enabled` / grok `--sandbox workspace` / antigravity `--mode accept-edits --sandbox` / gemini `--approval-mode auto_edit` / OpenCode permission rules / Command Code `--yolo --permission-mode auto-accept` / MCode `--permission smart`, which does not stop the run when it denies a tool call / Pi default tools)
+- `safe-edit`: default non-interactive edit mode (codex `-s workspace-write` + `approval_policy=on-request` + `approvals_reviewer=auto_review` / claude `--permission-mode auto` / cursor `--trust --sandbox enabled` / grok `--sandbox workspace` / antigravity `--mode auto` / gemini `--approval-mode auto_edit` / OpenCode permission rules / Command Code `--yolo --permission-mode auto-accept` / MCode `--permission smart`, which does not stop the run when it denies a tool call / Pi default tools)
 - `yolo`: bypass all approvals and sandboxing; use it only for tasks and environments you trust.
+
+`safe-edit` (Codex, Claude, Antigravity) — Automatic review can authorize actions beyond workspace edits and may consume additional model usage. Availability depends on the CLI, account and model.
 
 Sub-agents have no stdin, so the runner uses non-interactive backend modes. The
 isolation guarantees depend on the selected CLI; permission flags are not

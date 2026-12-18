@@ -18,7 +18,7 @@ El skill cumple el estándar [Agent Skills](https://agentskills.io). Los agentes
 
 ## Inicio rápido
 
-**Requisitos:** Python 3.9 o posterior y al menos uno de los [backends compatibles](#supported-backends) instalado.
+**Requisitos:** Python 3.11 o posterior y al menos uno de los [backends compatibles](#supported-backends) instalado.
 
 ### 1. Instala el skill
 
@@ -178,7 +178,7 @@ Define `run-agent` en cada agente. Su valor determina el backend; algunos backen
 | `mcode` | MiniMax Code | `mcode` |
 | `pi` | Pi | `pi` |
 
-Instala únicamente las CLI que vayas a utilizar. Para los modelos de Google se recomienda Antigravity CLI 1.1.12 o posterior; las configuraciones existentes de Gemini CLI siguen siendo compatibles.
+Instala únicamente las CLI que vayas a utilizar. Para los modelos de Google se recomienda Antigravity CLI. Para `safe-edit`, usa la versión 1.3.5 o posterior en macOS y Linux, o la 1.4.4 o posterior en Windows. Las configuraciones existentes de Gemini CLI siguen siendo compatibles.
 
 <a id="writing-agents"></a>
 ## Cómo definir agentes
@@ -225,8 +225,10 @@ Describe su propósito en una frase.
 **Niveles de permisos:**
 
 - `read-only`: modo de investigación y revisión que impide las ediciones directas cuando el backend lo admite; el comportamiento del shell depende del backend y este modo no es un límite de seguridad (codex `-s read-only` / claude `--permission-mode plan` / cursor `--mode plan --sandbox enabled` / grok `--sandbox read-only` / antigravity `--mode plan --sandbox` / gemini `--approval-mode plan` / reglas de permisos de OpenCode / modo plan de Command Code / MCode `--permission smart`, que sigue permitiendo ediciones directas / Pi `--tools read,grep,find,ls` sin herramientas MCP)
-- `safe-edit`: modo de edición no interactivo predeterminado (codex `-s workspace-write` + `approval_policy=never` / claude `--permission-mode acceptEdits` / cursor `--trust --sandbox enabled` / grok `--sandbox workspace` / antigravity `--mode accept-edits --sandbox` / gemini `--approval-mode auto_edit` / reglas del runner para OpenCode y Command Code / MCode `--permission smart`, que no detiene la ejecución cuando deniega una llamada a una herramienta / herramientas predeterminadas de Pi)
+- `safe-edit`: modo de edición no interactivo predeterminado (codex `-s workspace-write` + `approval_policy=on-request` + `approvals_reviewer=auto_review` / claude `--permission-mode auto` / cursor `--trust --sandbox enabled` / grok `--sandbox workspace` / antigravity `--mode auto` / gemini `--approval-mode auto_edit` / reglas del runner para OpenCode y Command Code / MCode `--permission smart`, que no detiene la ejecución cuando deniega una llamada a una herramienta / herramientas predeterminadas de Pi)
 - `yolo`: omite todas las aprobaciones y el aislamiento; úsalo únicamente con tareas y entornos de confianza.
+
+`safe-edit` (Codex, Claude, Antigravity) — La revisión automática puede autorizar acciones fuera del espacio de trabajo y consumir cuota adicional. Su disponibilidad depende de la CLI, la cuenta y el modelo.
 
 Los subagentes no tienen entrada estándar, por lo que el runner usa los modos no interactivos de cada backend. Las opciones de permisos de las distintas CLI no son equivalentes; el aislamiento real depende de cada herramienta. Por ejemplo, el sandbox de Cursor ejecuta los comandos de shell compatibles dentro de un entorno aislado, mientras que `--mode plan` establece la restricción de solo lectura.
 

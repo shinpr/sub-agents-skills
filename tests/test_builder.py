@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+from itertools import pairwise
 from unittest.mock import patch
 
 import pytest
@@ -127,7 +128,7 @@ class TestBuildInvocationArgs:
         env = _credential_env(cli)
         with patch.dict(os.environ, env, clear=bool(env)):
             process = build_invocation_args(_inv(cli, effort=effort))
-        assert expected_pair in zip(process.args, process.args[1:])
+        assert expected_pair in pairwise(process.args)
 
     @pytest.mark.parametrize("cli", SUPPORTED_CLIS)
     def test_effort_is_omitted_when_unspecified(self, cli: str) -> None:
@@ -192,6 +193,7 @@ class TestBuildInvocationArgs:
     def test_claude_uses_append_system_prompt_flag(self) -> None:
         process = build_invocation_args(_inv("claude"))
         assert process.command == "claude"
+        assert process.args[:2] == ["--permission-mode", "auto"]
         assert "--append-system-prompt" in process.args
         sp_idx = process.args.index("--append-system-prompt")
         system_prompt_value = process.args[sp_idx + 1]
@@ -221,6 +223,8 @@ class TestBuildInvocationArgs:
     def test_antigravity_concatenates_agent_definition(self) -> None:
         process = build_invocation_args(_inv("antigravity"))
         assert process.command == "agy"
+        assert process.args[:2] == ["--mode", "auto"]
+        assert "--sandbox" not in process.args
         p_idx = process.args.index("-p")
         prompt_arg = process.args[p_idx + 1]
         assert "[System Context]" in prompt_arg
@@ -296,6 +300,7 @@ class TestBuildInvocationArgs:
             process = build_invocation_args(_inv("glm"))
         assert process.command == "claude"
         # Full replace, NOT append — GLM runs on the agent def alone.
+        assert process.args[:2] == ["--permission-mode", "acceptEdits"]
         assert "--system-prompt" in process.args
         assert "--append-system-prompt" not in process.args
         sp_idx = process.args.index("--system-prompt")
@@ -357,6 +362,7 @@ class TestBuildInvocationArgs:
         with patch.dict("os.environ", {"KIMI_API_KEY": "kimi-secret"}, clear=True):
             process = build_invocation_args(_inv("kimi"))
         assert process.command == "claude"
+        assert process.args[:2] == ["--permission-mode", "acceptEdits"]
         assert "--system-prompt" in process.args
         assert "--append-system-prompt" not in process.args
         sp_idx = process.args.index("--system-prompt")
@@ -544,4 +550,5 @@ class TestPermissionFlags:
         assert "-s" in process.args
         s_idx = process.args.index("-s")
         assert process.args[s_idx + 1] == "workspace-write"
-        assert "approval_policy=never" in process.args
+        assert "approval_policy=on-request" in process.args
+        assert "approvals_reviewer=auto_review" in process.args
